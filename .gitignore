@@ -1,0 +1,102 @@
+# ============================================================
+# 学之思学生端（unibest）Git 忽略规则
+# 目标：只提交「人能改的源码与配置」，忽略依赖、构建产物、插件生成物与个人环境文件
+# ============================================================
+
+# ---------------------------- 依赖 ----------------------------
+node_modules/
+.pnpm-store/
+.npm/
+.yarn/
+.cache/
+
+# ------------------------ 构建与运行产物 ------------------------
+# uni build 的三端产物（H5 / mp-weixin / app）
+dist/
+# HBuilderX 的本地运行与打包缓存
+unpackage/
+.hbuilderx/
+# App 打包产物
+*.apk
+*.ipa
+*.wgt
+*.wgtu
+# 微信开发者工具在项目根生成的私有调试配置（含本机设置、appid 覆盖等）
+project.private.config.json
+
+# ------------------ 插件生成物（*.config.ts 生成，禁手改） ------------------
+# 路由与配置由 pages.config.ts / manifest.config.ts 生成
+src/pages.json
+src/manifest.json
+# src/types 下的 d.ts 全部由插件生成：uni-pages / components / async-component / async-import
+# 例外：auto-import.d.ts 保留入库 —— 部分电脑重新生成时 API 不完整，会导致类型提示报错
+src/types/*
+!src/types/auto-import.d.ts
+# openapi-ts 生成的请求客户端
+src/service/**
+
+# ---------------------------- 日志 ----------------------------
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# -------------------------- 环境变量 --------------------------
+# env/.env、.env.development、.env.test、.env.production 是团队共享配置（后端地址、appid 等），需要入库
+# 个人差异（本机后端地址、私有 appid、密钥）放到 *.local，不要改共享文件
+*.local
+env/.env.local
+env/.env.*.local
+
+# ------------------------ 测试与覆盖率 ------------------------
+coverage/
+.nyc_output/
+test-results/
+
+# ---------------------------- 缓存 ----------------------------
+.eslintcache
+.stylelintcache
+*.tsbuildinfo
+node_modules/.cache/
+.vite/
+docs/.vitepress/dist
+docs/.vitepress/cache
+*.tmp
+*.bak
+*.orig
+
+# ---------------------- 编辑器与操作系统 ----------------------
+.idea/
+.history/
+.fleet/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# .vscode 的 extensions.json / settings.json / *.code-snippets 需要入库，统一团队开发环境；
+# 只忽略本机的临时覆盖文件
+.vscode/*.local
+
+# ---------------------------- 说明 ----------------------------
+# .agents/ 是脚手架自带的 AI 技能库（523 个文件、约 2 MB），只被 AI IDE 按需读取，
+# 不参与构建与运行；如需团队共享该技能库，注释掉下一行即可
+.agents/
+
+# pnpm-lock.yaml 必须入库：锁文件不一致会导致依赖版本漂移，进而出现「本机能跑、别人跑不起来」。
+#
+# 如果某个文件已经被提交过，后加 .gitignore 不会自动生效，需要先从索引里移除：
+#   git rm -r --cached .           # 全部重新按规则索引
+#   git rm --cached src/pages.json # 只处理单个文件
+# 然后正常 commit。
+#
+# .cursor/ 若同样只是个人工具目录，按上面的方式追加忽略即可。

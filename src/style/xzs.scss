@@ -1,0 +1,239 @@
+/**
+ * 学之思的全局样式。
+ * 原实现分散在 app.wxss 与各页面的 wxss 中，这里保留原视觉（白底卡片 + 主题橙 #ff9966），
+ * 页面私有样式仍写在各自的 <style scoped> 里。
+ */
+
+page,
+uni-page-body {
+  background-color: #f7f7f7;
+  font-size: 15px;
+  color: #303133;
+}
+
+/* 页面外壳：给底部留出安全区 */
+.xzs-page {
+  padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.xzs-empty {
+  padding: 24px 0;
+  font-size: 13px;
+  color: #909399;
+  text-align: center;
+}
+
+/* 隐藏元素：替代原小程序的 .exam-hidden */
+.xzs-hidden {
+  display: none;
+}
+
+/* 表单行：标签 + 输入 */
+.xzs-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 15px;
+  background-color: #fff;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.xzs-field:last-child {
+  border-bottom: none;
+}
+
+.xzs-field__label {
+  flex-shrink: 0;
+  font-size: 15px;
+  color: #303133;
+}
+
+.xzs-field__input {
+  flex: 1;
+  margin-left: 12px;
+  font-size: 15px;
+  color: #303133;
+  text-align: right;
+}
+
+/* 主按钮 */
+.xzs-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  margin: 16px 0;
+  font-size: 16px;
+  color: #fff;
+  background-color: #ff9966;
+  border-radius: 22px;
+}
+
+.xzs-btn--plain {
+  color: #ff9966;
+  background-color: #fff;
+  border: 1px solid #ff9966;
+}
+
+.xzs-btn--disabled {
+  opacity: 0.6;
+}
+
+/* ---------------- 答题 / 回看页 ---------------- */
+
+.exam-header {
+  padding: 14px 15px 0;
+  background-color: #fff;
+}
+
+.exam-header__title {
+  font-size: 17px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.exam-header__meta {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #909399;
+}
+
+.exam-count-down {
+  padding: 10px 15px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #ff9966;
+  text-align: center;
+  background-color: #fff;
+}
+
+.exam-question {
+  padding: 12px 15px;
+  background-color: #fff;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.exam-question__title {
+  font-size: 15px;
+  line-height: 1.6;
+  color: #303133;
+}
+
+.exam-options {
+  margin-top: 8px;
+}
+
+.exam-option {
+  display: flex;
+  align-items: flex-start;
+  padding: 8px 0;
+}
+
+.exam-option__text {
+  flex: 1;
+  margin-left: 6px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #606266;
+}
+
+.exam-option__text--selected {
+  color: #ff9966;
+}
+
+.exam-blank {
+  display: flex;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.exam-blank__prefix {
+  width: 24px;
+  flex-shrink: 0;
+  font-size: 14px;
+  color: #606266;
+}
+
+.exam-blank__input {
+  flex: 1;
+  height: 36px;
+  padding: 0 10px;
+  font-size: 14px;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+}
+
+.exam-textarea {
+  width: 100%;
+  height: 100px;
+  margin-top: 8px;
+  padding: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+.exam-extend {
+  margin-top: 10px;
+  padding-top: 8px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #909399;
+  border-top: 1px dashed #ebeef5;
+}
+
+.exam-extend__result--right {
+  color: #19be6b;
+}
+
+.exam-extend__result--error {
+  color: #ed4014;
+}
+
+.exam-extend__result--wait {
+  color: #ff9900;
+}
+
+/* ---------------- 个人动态（时间线） ---------------- */
+
+.log-item {
+  position: relative;
+  padding: 0 15px 18px 30px;
+  background-color: #fff;
+}
+
+.log-item__dot {
+  position: absolute;
+  top: 14px;
+  left: 12px;
+  width: 8px;
+  height: 8px;
+  background-color: #ff9966;
+  border-radius: 50%;
+}
+
+.log-item__line {
+  position: absolute;
+  top: 24px;
+  bottom: 0;
+  left: 15px;
+  width: 1px;
+  background-color: #ebeef5;
+}
+
+.log-item__time {
+  padding-top: 10px;
+  font-size: 12px;
+  color: #909399;
+}
+
+.log-item__content {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #303133;
+}
