@@ -1,6 +1,6 @@
 # 学之思学生端：原生小程序 → unibest 迁移说明
 
-> 目标工程：`source/wx/my-project`（unibest 4.4.1，Vue3 + TS + Vite5 + UnoCSS + uv-ui + z-paging + alova + pinia）
+> 目标工程：`source/wx/ETP_N`（unibest 4.4.1，Vue3 + TS + Vite5 + UnoCSS + uv-ui + z-paging + alova + pinia）
 > 源工程：`source/wx/xzs-student`（原生微信小程序，iView 风格）
 > 后端：`source/xzs`（Spring Boot，接口前缀 `/api/wx/student/**`，POST `application/x-www-form-urlencoded`，统一响应包 `{code, message, response}`）
 
@@ -82,7 +82,23 @@
 
 ### 后端配合改动（必读）
 
-`source/xzs/.../controller/wx/student/AuthController.java` 新增方法 `passwordLogin(userName, password)`：复用 `userService.getUserByUserName` + `authenticationService.authUser` 校验，`UserStatusEnum` 判断禁用，成功走 `userTokenService.insertUserToken(user)` 返回同格式 UUID 令牌；失败返回 `code=2`（用户名或密码错误）/ `code=3`（账号被禁用）。**该改动需要按现有后端流程编译、部署后才可被 H5/App 使用**；若不允许改后端，则 H5/App 端无法登录（该后端没有非微信的 token 登录入口）。
+后端工程：`D:\ALL\code\git\xzs_hd`，已完成两处改动：
+
+1. `src/main/java/com/mindskip/xzs/controller/wx/student/AuthController.java` 新增 `POST /api/wx/student/auth/passwordLogin`，参数 `userName`、`password`（`application/x-www-form-urlencoded`）。逻辑与 `bind` 的账号校验部分一致：`userService.getUserByUserName` → `authenticationService.authUser` → `UserStatusEnum` 判断禁用 → `userTokenService.insertUserToken(user)` 签发同格式 36 位 UUID 令牌；**不会改动 `wxOpenId`**。返回：`code=1` + 令牌字符串、`code=2` 用户名或密码错误、`code=3` 账号被禁用。参数类为 `viewmodel/wx/student/user/PasswordLoginInfo.java`（`userName`/`password` 均 `@NotBlank`）。
+2. `src/main/resources/application.yml` 的 `system.wx.security-ignore-urls` 增加 `/api/wx/student/auth/passwordLogin`。**这一步不可省**：`WebMvcConfiguration` 会给 `/api/wx/**` 挂 `TokenHandlerInterceptor`，不在忽略列表里会在进控制器前直接 401（登录时本来就没有令牌）。
+
+> 标注：源码里 `insertUserToken` 会同时 `userService.updateByIdFilter(user)`，因此每次密码登录都会刷新该用户记录的过滤字段，与小程序端登录行为一致。
+
+部署后 H5 / App 才能登录；不改后端则该后端没有非微信的 token 入口。
+
+### 令牌策略（单端登录）
+
+在 `xzs_hd` 上另做了两处收紧，接口契约不变：
+
+1. **单端登录**：`UserTokenServiceImpl.insertUserToken` 在插入新令牌前先 `userTokenMapper.deleteByUserId(user.getId())`（新增 `UserTokenMapper.deleteByUserId` + XML 的 `delete from t_user_token where user_id = ?`，并给该方法加 `@Transactional`）。效果是每个账号在 `t_user_token` 表里只保留最新一行——旧设备/旧浏览器在 12 小时有效期内不再“免疫于登出”。
+2. **令牌指向的账号失效时返回 401**：`TokenHandlerInterceptor` 里查出 `User == null` 直接 `SystemCode.UNAUTHORIZED` 返回，不再走到过期分支的 `insertUserToken(user)` 触发 NPE 变 500。
+
+需要注意的行为变化：单端登录意味着**同一账号后登录会把先登录的挤下线**——小程序每次冷启动 `checkBind` 都会签发新令牌，因此在另一台设备（或另一个浏览器）还开着的时候会看到 401 并被送回登录页。这是有意的取舍；如果要改成允许多端并存，回退 `deleteByUserId` 那一行即可。
 
 ---
 
@@ -108,8 +124,8 @@
 | --- | --- | --- | --- |
 | `env/.env` | `VITE_SERVER_BASEURL` | `http://localhost:8000` | 沿用原小程序地址；真机/部署需换成可访问的后端地址 |
 | `env/.env` | `VITE_APP_PROXY_ENABLE` / `VITE_APP_PROXY_PREFIX` | `true` / `/fg-api` | H5 **开发**由 Vite devServer 代理，避免跨域；H5 **生产包**同样会请求 `/fg-api/...`（见下方 nginx 说明） |
-| `env/.env` | `VITE_WX_APPID` | `wxa0d64cf3de0cc0ce` | 已对齐后端 `system.wx.appid`；两端不一致时 `wx.login` 的 code 换不到 openid |
-| `source/xzs/.../application.yml` | `system.wx.secret` | 空 | **未配置 AppSecret 时**，`/auth/checkBind` 与 `/auth/bind` 都会返回 `code=3 获取微信OpenId失败`，小程序端只能停在绑定页；H5/App 走 `passwordLogin` 不受影响。上线前必须填 |
+| `env/.env` | `VITE_WX_APPID` | `wxa0d64cf3de0cc0ce` | **与 `xzs_hd` 后端的 `system.wx.appid`（`wx54163a3a6b4bfbc6`）不一致**：小程序端 `checkBind`/`bind` 会换不到 openid（返回 `code=3 获取微信OpenId失败`）。上线前必须让两端用同一个小程序 appid，二选一改 |
+| `D:\ALL\code\git\xzs_hd\src\main\resources\application.yml` | `system.wx.secret` | 已配置 | 本仓库已填 AppSecret，小程序端可正常换取 openid；**注意该 secret 与 appid 必须属于同一小程序**，appid 改动时 secret 要一并改 |
 | `manifest.config.ts` | `appid`（App 端） | `__UNI__D1E5001` | 打包 App 前按 DCloud 后台申请值调整，并同步 `VITE_UNI_APPID` |
 
 ### H5 生产部署的 `/fg-api` 前缀

@@ -32,24 +32,24 @@ async function handleLogin() {
 
   //   TODO: '接口验证，待删除'
 
-  if (userName.value.trim() === 'admin' && password.value === '123456') {
-    uni.showToast({ title: '登录成功', icon: 'none' })
+  //   if (userName.value.trim() === 'admin' && password.value === '123456') {
+  //     uni.showToast({ title: '登录成功', icon: 'none' })
+  //     uni.reLaunch({ url: '/pages/index/index' })
+  //     spinShow.value = false
+  //     submitting.value = false
+  //   }
+
+  try {
+    await authStore.login({ userName: userName.value.trim(), password: password.value })
     uni.reLaunch({ url: '/pages/index/index' })
+  }
+  catch {
+    // 失败提示由请求层统一 toast（用户名或密码错误、用户被禁用等）
+  }
+  finally {
     spinShow.value = false
     submitting.value = false
   }
-
-//   try {
-//     await authStore.login({ userName: userName.value.trim(), password: password.value })
-//     uni.reLaunch({ url: '/pages/index/index' })
-//   }
-//   catch {
-//     // 失败提示由请求层统一 toast（用户名或密码错误、用户被禁用等）
-//   }
-//   finally {
-//     spinShow.value = false
-//     submitting.value = false
-//   }
 }
 
 function goRegister() {

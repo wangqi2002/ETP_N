@@ -47,7 +47,9 @@ export const useAuthStore = defineStore(
       // #ifdef MP-WEIXIN
       code = await getWxLoginCode()
       // #endif
+      console.log(form, code)
       const newToken = await loginByAccount(form, code)
+      console.log(newToken)
       setToken(newToken)
       await fetchUserInfo()
       return newToken

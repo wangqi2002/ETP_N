@@ -42,7 +42,8 @@ async function handleSubmit() {
     await registerAccount({
       userName: userName.value.trim(),
       password: password.value,
-      userLevel: userLevel.value,
+      //   userLevel: userLevel.value,
+      userLevel: 12,
     })
     uni.showToast({ title: '注册成功，请登录', icon: 'none' })
     uni.reLaunch({ url: '/pages/user/bind/index' })
